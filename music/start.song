@@ -1,0 +1,37 @@
+{
+  "format": "cupid.song",
+  "version": 1,
+  "bpm": 120,
+  "stepsPerBeat": 4,
+  "steps": 16,
+  "swing": 0,
+  "loop": true,
+  "channels": [
+    {"name":"Lead","volume":0.8,"mute":false,"instrument":{"type":"synth","wave":"sine","volume":0.03,"attack":0.341,"decay":0.12,"sustain":0.55,"release":0.118,"duty":0.5,"vibratoDepth":0.3,"vibratoSpeed":6,"lowpass":1}},
+    {"name":"Bass","volume":0.8,"mute":false,"instrument":{"type":"synth","wave":"triangle","volume":0.09,"attack":0.004,"decay":0.08,"sustain":0.8,"release":0.092,"duty":0.5,"vibratoDepth":0,"vibratoSpeed":5,"lowpass":1}},
+    {"name":"Drums","volume":0.34,"mute":false,"instrument":{"type":"drums","volume":0.26}},
+    {"name":"Pad","volume":0.7,"mute":false,"instrument":{"type":"drums","volume":0.55}}
+  ],
+  "patterns": [
+    {"name":"B", "notes": [
+      {"channel":0,"step":1,"length":3,"note":69,"volume":1},
+      {"channel":2,"step":1,"length":1,"note":45,"volume":1},
+      {"channel":2,"step":3,"length":1,"note":39,"volume":1},
+      {"channel":0,"step":5,"length":1,"note":68,"volume":1},
+      {"channel":2,"step":5,"length":1,"note":45,"volume":1},
+      {"channel":3,"step":5,"length":1,"note":39,"volume":1},
+      {"channel":0,"step":7,"length":1,"note":68,"volume":1},
+      {"channel":2,"step":7,"length":1,"note":42,"volume":1},
+      {"channel":2,"step":9,"length":1,"note":42,"volume":1},
+      {"channel":2,"step":9,"length":1,"note":45,"volume":1},
+      {"channel":0,"step":10,"length":4,"note":67,"volume":1},
+      {"channel":0,"step":11,"length":1,"note":67,"volume":1},
+      {"channel":2,"step":11,"length":1,"note":38,"volume":1},
+      {"channel":2,"step":13,"length":1,"note":45,"volume":1},
+      {"channel":2,"step":13,"length":1,"note":49,"volume":1},
+      {"channel":0,"step":15,"length":1,"note":70,"volume":1},
+      {"channel":2,"step":15,"length":1,"note":39,"volume":1}
+    ] }
+  ],
+  "order": [0]
+}
