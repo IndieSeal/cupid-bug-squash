@@ -1,8 +1,10 @@
 local cupid = require("cupid")
 local global = require("scripts.global")
+local unimath = require("scripts.unimath")
+
+local util = require("scripts.utilities")
 
 local res = require("scripts.resources")
-
 local enemies = { cockroaches = {} }
 
 local deathParticles = {}
@@ -44,7 +46,7 @@ function enemies.addCockroach()
   --Maybe later make it so it cant spawn where the player is
   local rX = love.math.random(0, global.SCREEN_W - width)
   local rY = love.math.random(0, global.SCREEN_H - height)
-  cockroach = { x = rX, y = rY, w = width, h = height, v = love.math.random(100, 250), angle = 0, targetAngle = 0, randomAnimOffset = love.math.random() }
+  cockroach = { x = rX, y = rY, w = width, h = height, v = love.math.random(100, 250), angle = 0, targetAngle = 0, randomAnimOffset = love.math.random(), randomTiming = 0 }
 
   cockroach.vx = love.math.random(-1.0, 1.0)
   cockroach.vy = love.math.random(-1.0, 1.0)
@@ -54,11 +56,7 @@ function enemies.addCockroach()
 end
 
 function enemies.findCollisions(area, func)
-  for i = #enemies.cockroaches, 1, -1 do
-    local cockroach = enemies.cockroaches[i]
-
-    if cupid.overlaps(area, cockroach) then func(cockroach, i) end
-  end
+  util.overlaps(enemies.cockroaches, area, func)
 end
 
 function enemies.load()
@@ -70,14 +68,17 @@ function enemies.update(dt)
     local cockroach = enemies.cockroaches[i]
 
     local veloc = cockroach.v * dt
-    local hit = cupid.move(cockroach, cockroach.vx * veloc, cockroach.vy * veloc, global.enemy_walls)
+    local normX, normY = unimath.normalize(cockroach.vx, cockroach.vy)
+    local hit = cupid.move(cockroach, normX * veloc, normY * veloc, global.enemy_walls)
 
     cockroach.targetAngle = math.atan2(cockroach.vy, cockroach.vx)
+    cockroach.isFrozen = (normX == 0 and normY == 0)
 
-    if love.math.random() > 0.99 then
+    if cockroach.randomTiming <= 0 then
+      cockroach.randomTiming = love.math.random(0.5, 8)
       cockroach.vx = love.math.random(-1.0, 1.0)
       cockroach.vy = love.math.random(-1.0, 1.0)
-    end
+    else cockroach.randomTiming = cockroach.randomTiming - dt end
 
     if hit.left or hit.right then cockroach.vx = -cockroach.vx end
     if hit.up or hit.down then cockroach.vy = -cockroach.vy end

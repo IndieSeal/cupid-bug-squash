@@ -1,7 +1,7 @@
 local global = require("scripts.global")
 local cupid = require("cupid")
 
-local unimath = require("unimath")
+local unimath = require("scripts.unimath")
 
 local res = {
   images = {},
@@ -12,7 +12,7 @@ local res = {
 function res.load()
   love.graphics.setDefaultFilter("nearest", "nearest")
 
-  res.fonts.pixel = love.graphics.newFont("RETRO_SPACE_INV.ttf", 50)
+  res.fonts.pixel = love.graphics.newFont("fonts/RETRO_SPACE_INV.ttf", 50)
 
   res.images.squashPs = love.graphics.newImage("sprites/squashPs.png")
   res.images.logo = love.graphics.newImage("sprites/logo.png")
@@ -36,7 +36,9 @@ end
 local function drawAnimated(sprite, box)
   local randomOffset = 0
   if box.randomAnimOffset ~= nil then randomOffset = box.randomAnimOffset end
-  local frame = math.floor((global.time + randomOffset) * sprite.fps) % sprite.frames + 1
+
+  if box.time == nil or box.isFrozen == false then box.time = global.time end
+  local frame = math.floor((box.time + randomOffset) * sprite.fps) % sprite.frames + 1
   local scaleX = box.w / sprite.width
   local scaleY = box.h / sprite.height
 

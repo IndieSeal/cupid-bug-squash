@@ -2,7 +2,7 @@ local global = require("scripts.global")
 local cupid = require("cupid")
 
 local res = require("scripts.resources")
-local unimath = require("unimath")
+local unimath = require("scripts.unimath")
 
 local player = require("scripts.player")
 local enemies = require("scripts.enemies")

@@ -1,5 +1,6 @@
 local cupid = require("cupid")
 local global = require("scripts.global")
+local unimath = require("scripts.unimath")
 
 local res = require("scripts.resources")
 local enemies = require("scripts.enemies")
@@ -79,9 +80,11 @@ function player.update(dt)
   if global.isRunning() == false or player.isSmacking() then return end
 
   local velocity = speed * dt
-  local dx = cupid.input.axis("left", "right") * velocity
-  local dy = cupid.input.axis("up", "down") * velocity
-  cupid.move(player, dx, dy, global.walls)
+  local dx = cupid.input.axis("left", "right")
+  local dy = cupid.input.axis("up", "down")
+  dx, dy = unimath.normalize(dx, dy)
+
+  cupid.move(player, dx * velocity, dy * velocity, global.walls)
 
   smackArea.x = player.x + smackArea.xOff
   smackArea.y = player.y + smackArea.yOff
