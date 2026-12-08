@@ -60,10 +60,10 @@ function love.load()
   enemies.load()
   powerups.load()
 
-  bendEffect = moonshine(moonshine.effects.crt)
-  bendEffect.crt.distortionFactor = { 1.1, 1.1 }
-  bendEffect.crt.feather = 0.03
-  bendEffect.crt.scaleFactor = 1.1
+  bendEffect = moonshine(moonshine.effects.fisheye)
+  --bendEffect.crt.distortionFactor = { 1.1, 1.1 }
+  --bendEffect.crt.feather = 0.03
+  --bendEffect.crt.scaleFactor = 1.1
 
   res.images.bg = love.graphics.newImage("sprites/wood.png")
   res.images.bg:setWrap('repeat', 'repeat')
@@ -157,8 +157,8 @@ local function drawEndScreen()
 end
 
 function love.draw()
-  if global.timeScale == 1 then bendEffect.disable("crt")
-  else bendEffect.enable('crt') end
+  if global.timeScale == 1 then bendEffect.disable("fisheye")
+  else bendEffect.enable('fisheye') end
 
   bendEffect(function()
     love.graphics.clear(0.55, 0.5, 0.7)

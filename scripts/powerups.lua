@@ -6,7 +6,8 @@ local util = require("scripts.utilities")
 local powerups = {
   types = {
     extraTime = { timer=0, spawnDelay = { min=4, max=12 }, addedTime = 5, pows = {} },
-    slowTime = { timer=0, spawnDelay = { min=10, max=20 }, timeScaleDelay = 3, timeScaleTimer = 0, timeScale = 0.3, pows = {} }
+    slowTime = { timer=0, spawnDelay = { min=10, max=20 }, timeScaleDelay = 3, timeScaleTimer = 0, timeScale = 0.3, pows = {} },
+    slapper = { timer=0, spawnDelay = { min=9, max=16 }, smackTimeDelay = 2.5, smackTimeMultiplier = 2, pows = {} },
   }
 }
 
@@ -22,6 +23,7 @@ function add(powerup, width, height)
   return item
 end
 
+-- Extra Time
 function powerups.types.extraTime.add()
   local extraTimePow = add(powerups.types.extraTime, 48, 48)
 end
@@ -31,6 +33,18 @@ function powerups.types.extraTime.onSmash(powerup, i)
   table.remove(powerups.types.extraTime.pows, i)
 end
 
+-- Slapper
+function powerups.types.slapper.add()
+  local slapperPow = add(powerups.types.slapper, 48, 48)
+end
+
+function powerups.types.slapper.onSmash(powerup, i)
+  local player = require("scripts.player")
+  player.setSmackMultiplier(powerups.types.slapper.smackTimeDelay, powerups.types.slapper.smackTimeMultiplier)
+  table.remove(powerups.types.slapper.pows, i)
+end
+
+-- Slow Time
 function powerups.types.slowTime.add()
   local slowTimePow = add(powerups.types.slowTime, 48, 48)
 end
@@ -61,6 +75,9 @@ function powerups.load()
 
   res.images.slowTime = love.graphics.newImage("sprites/slowTime.png")
   powerups.types.slowTime.sprite = res.images.slowTime
+
+  res.images.slapper = love.graphics.newImage("sprites/slapper.png")
+  powerups.types.slapper.sprite = res.images.slapper
 end
 
 function powerups.update(dt)

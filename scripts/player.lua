@@ -16,6 +16,9 @@ local smackArea
 local smackTimer = 0
 local smackDelay = 0.5
 
+local smackScaleMultiplier = 1
+local smackScaleTimer = 0
+
 -- Needs to be less than smackDelay, how much time the smack sprite shows
 local smackDuration = 0.2
 
@@ -55,6 +58,11 @@ function player.trySmack()
   powerups.findCollisions(smackArea, nil)
 end
 
+function player.setSmackMultiplier(time, scale)
+  smackScaleTimer = time
+  smackScaleMultiplier = scale
+end
+
 function player.load()
   res.images.player = love.graphics.newImage("sprites/squasher.png")
   res.images.player_attack = love.graphics.newImage("sprites/squasherPressed.png")
@@ -76,8 +84,11 @@ function player.load()
 end
 
 function player.update(dt)
-  smackTimer = smackTimer - dt
+  smackTimer = smackTimer - (dt * smackScaleMultiplier)
   squashParticles:update(dt)
+
+  smackScaleTimer = smackScaleTimer - dt
+  if smackScaleTimer <= 0 then smackScaleMultiplier = 1 end
 
   if global.isRunning() == false or player.isSmacking() then return end
 
