@@ -1,11 +1,15 @@
 local global = require("scripts.global")
+local cupid = require("cupid")
 
 local res = require("scripts.resources")
 local util = require("scripts.utilities")
 
+local moonshine = require("shaders")
+local glowEffect
+
 local powerups = {
   types = {
-    extraTime = { timer=0, spawnDelay = { min=4, max=12 }, addedTime = 5, pows = {} },
+    extraTime = { timer=0, spawnDelay = { min=5, max=10 }, addedTime = 5, pows = {} },
     slowTime = { timer=0, spawnDelay = { min=10, max=20 }, timeScaleDelay = 4.5, timeScaleTimer = 0, timeScale = 0.3, pows = {} },
     slapper = { timer=0, spawnDelay = { min=9, max=16 }, smackTimeDelay = 2.5, smackTimeMultiplier = 2, pows = {} },
   }
@@ -86,6 +90,12 @@ function powerups.load()
 
   res.images.slapper = love.graphics.newImage("sprites/slapper.png")
   powerups.types.slapper.sprite = res.images.slapper
+
+  res.images.star = cupid.sprite("sprites/star.png")
+
+  glowEffect = moonshine(moonshine.effects.glow)
+  glowEffect.glow.strength = 0.5
+  glowEffect.glow.min_luma = 0.2
 end
 
 function powerups.update(dt)
@@ -104,6 +114,11 @@ function powerups.draw()
   for _, powerup in pairs(powerups.types) do
     for _, pow in ipairs(powerup.pows) do
       -- Can be donne so if powerup.draw is nil do this as ddefault, if not, do custom
+      local width = pow.w * 1.25
+      local height = pow.h * 1.25
+      local starPos = { x = pow.x, y = pow.y, w = width, h = height }
+      res.draw(res.images.star, starPos)
+
       res.draw(powerup.sprite, pow)
     end
   end

@@ -6,7 +6,7 @@ local res = require("scripts.resources")
 local enemies = require("scripts.enemies")
 local powerups = require("scripts.powerups")
 
-local player = { w = 192, h = 192, smackScaleMultiplier = 1 }
+local player = { w = 192, h = 192, smackScaleMultiplier = 1, strength = 1 }
 local speed = 200
 
 local squashParticles
@@ -28,14 +28,16 @@ function player.isSmacking()
 end
 
 local function onCockroachHit(cockroach, i)
-  --Cockroach was eliminated
   if playedSmackThisFrame == false then
     res.play(res.sounds.squash)
     playedSmackThisFrame = true
   end
 
-  global.score = global.score + 1
+  cockroach.health = cockroach.health - player.strength
+  if cockroach.health > 0 then return end
 
+  --Cockroach was eliminated
+  global.score = global.score + cockroach.maxHealth
   enemies.killCockroach(cockroach, i)
   enemies.addCockroach()
   enemies.addCockroach()
@@ -60,6 +62,8 @@ end
 function player.setSmackMultiplier(time, scale)
   smackScaleTimer = time
   player.smackScaleMultiplier = scale
+
+  player.strength = 9
 end
 
 function player.load()
@@ -87,7 +91,10 @@ function player.update(dt)
   squashParticles:update(dt)
 
   smackScaleTimer = smackScaleTimer - dt
-  if smackScaleTimer <= 0 then player.smackScaleMultiplier = 1 end
+  if smackScaleTimer <= 0 then
+    player.smackScaleMultiplier = 1
+    player.strength = 1
+  end
 
   if global.isRunning() == false or player.isSmacking() then return end
 
