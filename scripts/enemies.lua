@@ -12,18 +12,30 @@ local deathParticles = {}
 local function createBloodParticles(x, y)
   local deathParticle = {}
   deathParticle.ps = love.graphics.newParticleSystem(res.images.squashPs, 100)
-  deathParticle.ps:setParticleLifetime(4.6, 7)
+  deathParticle.ps:setParticleLifetime(5, 10)
   deathParticle.ps:setSpread(math.pi * 2)
+
+  --local randomDarkness = love.math.random(0.95, 1)
+  --tried implementingg so ther was more color variation, but it ended up
+  --with yellow/white colors, so nah
+  local randomR = 0.65
+  local randomG = 0.94
+  local randomB = 0.43
+
   deathParticle.ps:setColors(
-    0.65, 0.94, 0.43, 1,
-    0.65, 0.94, 0.43, 0
+    randomR, randomG, randomB, 1,
+    randomR, randomG, randomB, 1,
+    randomR, randomG, randomB, 0
   )
-  deathParticle.ps:setLinearDamping(2, 4)
+  deathParticle.ps:setLinearDamping(3.25, 4)
   deathParticle.ps:setSpeed(40, 70)
-  deathParticle.ps:setSizes(1, 2, 0)
+  deathParticle.ps:setSizes(1.3, 2.2, 0)
   deathParticle.ps:setSizeVariation(0.5)
 
-  deathParticle.ps:emit(10)
+  deathParticle.ps:setOffset(res.images.squashPs:getWidth(), res.images.squashPs:getHeight())
+  deathParticle.ps:setRotation(0, math.pi*2)
+
+  deathParticle.ps:emit(12)
 
   deathParticle.x = x
   deathParticle.y = y
@@ -34,7 +46,7 @@ local function createBloodParticles(x, y)
 end
 
 function enemies.killCockroach(cockroach, i)
-  createBloodParticles(cockroach.x, cockroach.y)
+  createBloodParticles(cockroach.x + cockroach.w/2, cockroach.y + cockroach.h/2)
   table.remove(enemies.cockroaches, i)
 end
 

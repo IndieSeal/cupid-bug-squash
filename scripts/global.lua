@@ -8,7 +8,7 @@ local global = {
   -- 'start', 'running', 'end'
   gameState = 'start',
   SCREEN_W = SCREEN_W, SCREEN_H = SCREEN_H,
-  time = 0, deltaT = 0,
+  time = 0, timeScale = 1, deltaTime = 0, unscaledDeltaTime = 0,
   defeatDelay = 30, defeatTimer = 0,
   debugging = false,
   score = 0, bestScore = 0,
@@ -34,8 +34,9 @@ function global.load()
 end
 
 function global.update(dt)
-  global.deltaT = dt
-  global.time = global.time + dt
+  global.deltaTime = dt * global.timeScale
+  global.unscaledDeltaTime = dt
+  global.time = global.time + global.deltaTime
 end
 
 function global.reset()

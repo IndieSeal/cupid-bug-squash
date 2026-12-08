@@ -6,6 +6,10 @@ local unimath = require("scripts.unimath")
 
 local player = require("scripts.player")
 local enemies = require("scripts.enemies")
+local powerups = require("scripts.powerups")
+
+local moonshine = require("shaders")
+local bendEffect
 
 local endDelay = 1
 local endTimer = 0
@@ -27,6 +31,7 @@ local function startGame()
   global.reset()
   enemies.reset()
   player.reset()
+  powerups.reset()
 
   global.defeatTimer = global.defeatDelay
   global.gameState = 'running'
@@ -35,6 +40,8 @@ end
 function endGame()
   global.gameState = 'end'
   endTimer = endDelay
+
+  global.timeScale = 1
 
   res.music.running:stop()
   res.music.endM:play()
@@ -51,6 +58,12 @@ function love.load()
 
   player.load()
   enemies.load()
+  powerups.load()
+
+  bendEffect = moonshine(moonshine.effects.crt)
+  bendEffect.crt.distortionFactor = { 1.1, 1.1 }
+  bendEffect.crt.feather = 0.03
+  bendEffect.crt.scaleFactor = 1.1
 
   res.images.bg = love.graphics.newImage("sprites/wood.png")
   res.images.bg:setWrap('repeat', 'repeat')
@@ -72,10 +85,13 @@ function love.load()
 end
 
 function love.update(dt)
-  cupid.update(dt)
   global.update(dt)
+
+  dt = global.deltaTime
+  cupid.update(dt)
   enemies.update(dt)
-  player.update(dt)
+  player.update(global.unscaledDeltaTime)
+  powerups.update(global.deltaTime)
 
   endTimer = endTimer - dt
 
@@ -114,6 +130,7 @@ local function drawGame()
   love.graphics.draw(res.images.bg, res.images.bgQuad, 0, 0)
 
   enemies.draw()
+  powerups.draw()
   player.draw()
 
   love.graphics.setColor(1, 1, 1, 1)
@@ -140,12 +157,21 @@ local function drawEndScreen()
 end
 
 function love.draw()
-  love.graphics.clear(0.55, 0.5, 0.7)
-  love.graphics.setFont(res.fonts.pixel)
+  if global.timeScale == 1 then bendEffect.disable("crt")
+  else bendEffect.enable('crt') end
 
-  drawStartScreen()
-  drawGame()
-  drawEndScreen()
+  bendEffect(function()
+    love.graphics.clear(0.55, 0.5, 0.7)
+    love.graphics.setFont(res.fonts.pixel)
+
+    drawStartScreen()
+    drawGame()
+    drawEndScreen()
+  end)
+end
+
+function love.resize(w, h)
+  bendEffect.resize(w, h)
 end
 
 function love.keypressed(key)

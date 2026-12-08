@@ -4,6 +4,7 @@ local unimath = require("scripts.unimath")
 
 local res = require("scripts.resources")
 local enemies = require("scripts.enemies")
+local powerups = require("scripts.powerups")
 
 local player = { w = 192, h = 192 }
 local speed = 200
@@ -51,6 +52,7 @@ function player.trySmack()
 
   playedSmackThisFrame = false
   enemies.findCollisions(smackArea, onCockroachHit)
+  powerups.findCollisions(smackArea, nil)
 end
 
 function player.load()

@@ -27,7 +27,7 @@ end
 
 local function handleSpriteAngle(box)
   local angle = 0
-  if box.targetAngle ~= nil then angle = unimath.lerp(box.angle, box.targetAngle, 5 * global.deltaT) end
+  if box.targetAngle ~= nil then angle = unimath.lerp(box.angle, box.targetAngle, 5 * global.deltaTime) end
   box.angle = angle
 
   return angle

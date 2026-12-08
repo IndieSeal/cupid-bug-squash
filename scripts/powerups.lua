@@ -1,0 +1,93 @@
+local global = require("scripts.global")
+
+local res = require("scripts.resources")
+local util = require("scripts.utilities")
+
+local powerups = {
+  types = {
+    extraTime = { timer=0, spawnDelay = { min=4, max=12 }, addedTime = 5, pows = {} },
+    slowTime = { timer=0, spawnDelay = { min=10, max=20 }, timeScaleDelay = 3, timeScaleTimer = 0, timeScale = 0.3, pows = {} }
+  }
+}
+
+function add(powerup, width, height)
+  local item
+
+  --Maybe later make it so it cant spawn where the player is
+  local rX = love.math.random(0, global.SCREEN_W - width)
+  local rY = love.math.random(0, global.SCREEN_H - height)
+  item = { x = rX, y = rY, w = width, h = height }
+
+  table.insert(powerup.pows, item)
+  return item
+end
+
+function powerups.types.extraTime.add()
+  local extraTimePow = add(powerups.types.extraTime, 48, 48)
+end
+
+function powerups.types.extraTime.onSmash(powerup, i)
+  global.defeatTimer = global.defeatTimer + powerups.types.extraTime.addedTime
+  table.remove(powerups.types.extraTime.pows, i)
+end
+
+function powerups.types.slowTime.add()
+  local slowTimePow = add(powerups.types.slowTime, 48, 48)
+end
+
+function powerups.types.slowTime.update()
+  powerups.types.slowTime.timeScaleTimer = powerups.types.slowTime.timeScaleTimer - global.unscaledDeltaTime
+  if powerups.types.slowTime.timeScaleTimer > 0 then global.timeScale = powerups.types.slowTime.timeScale
+  else global.timeScale = 1 end
+end
+
+function powerups.types.slowTime.onSmash(powerup, i)
+  local timer = powerups.types.slowTime.timeScaleTimer
+  if timer <= 0 then powerups.types.slowTime.timeScaleTimer = 0 end
+
+  powerups.types.slowTime.timeScaleTimer = powerups.types.slowTime.timeScaleTimer + powerups.types.slowTime.timeScaleDelay
+  table.remove(powerups.types.slowTime.pows, i)
+end
+
+function powerups.findCollisions(area, func)
+  for _, powerup in pairs(powerups.types) do
+    util.overlaps(powerup.pows, area, powerup.onSmash)
+  end
+end
+
+function powerups.load()
+  res.images.extraTime = love.graphics.newImage("sprites/extraTime.png")
+  powerups.types.extraTime.sprite = res.images.extraTime
+
+  res.images.slowTime = love.graphics.newImage("sprites/slowTime.png")
+  powerups.types.slowTime.sprite = res.images.slowTime
+end
+
+function powerups.update(dt)
+  for _, powerup in pairs(powerups.types) do
+    powerup.timer = powerup.timer - dt
+    if powerup.update ~= nil then powerup.update() end
+
+    if powerup.timer <= 0 then
+      powerup.timer = love.math.random(powerup.spawnDelay.min, powerup.spawnDelay.max)
+      powerup.add()
+    end
+  end
+end
+
+function powerups.draw()
+  for _, powerup in pairs(powerups.types) do
+    for _, pow in ipairs(powerup.pows) do
+      -- Can be donne so if powerup.draw is nil do this as ddefault, if not, do custom
+      res.draw(powerup.sprite, pow)
+    end
+  end
+end
+
+function powerups.reset()
+  for _, powerup in pairs(powerups.types) do
+    powerup.pows = {}
+  end
+end
+
+return powerups
