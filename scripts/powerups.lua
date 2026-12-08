@@ -13,6 +13,7 @@ local powerups = {
     slowTime = { timer=0, spawnDelay = { min=10, max=20 }, timeScaleDelay = 4.5, timeScaleTimer = 0, timeScale = 0.3, pows = {} },
     slapper = { timer=0, spawnDelay = { min=9, max=16 }, smackTimeDelay = 2.5, smackTimeMultiplier = 2, pows = {} },
     speedy = { timer=0, spawnDelay = { min=8, max=13 }, speedDelay = 4.5, speedTimer = 0, speedMultiplier = 1.6, pows = {} },
+    biggering = { timer=0, spawnDelay = { min=8, max=13 }, smackSizeDelay = 2, smackSizeMultiplier = 1.5, timeInstances = {}, pows = {} },
   }
 }
 
@@ -97,6 +98,35 @@ function powerups.types.speedy.onSmash(powerup, i)
   table.remove(powerups.types.speedy.pows, i)
 end
 
+-- Biggering (no idea why I remembered the lorax of all things)
+function powerups.types.biggering.add()
+  local biggeringPow = add(powerups.types.biggering, 48, 48)
+end
+
+function powerups.types.biggering.update()
+  for i = #powerups.types.biggering.timeInstances, 1, -1 do
+    local times = powerups.types.biggering.timeInstances[i]
+    times = times - global.deltaTime
+    powerups.types.biggering.timeInstances[i] = times
+
+    if times <= 0 then
+      local player = require("scripts.player")
+      player.decreaseSize(powerups.types.biggering.smackSizeMultiplier)
+      table.remove(powerups.types.biggering.timeInstances, i)
+    end
+  end
+end
+
+function powerups.types.biggering.onSmash(powerup, i)
+  res.play(res.sounds.extraTime)
+
+  local player = require("scripts.player")
+  table.insert(powerups.types.biggering.timeInstances, powerups.types.biggering.smackSizeDelay)
+  player.increaseSize(powerups.types.biggering.smackSizeMultiplier)
+
+  table.remove(powerups.types.biggering.pows, i)
+end
+
 function powerups.findCollisions(area, func)
   for _, powerup in pairs(powerups.types) do
     util.overlaps(powerup.pows, area, powerup.onSmash)
@@ -117,6 +147,9 @@ function powerups.load()
 
   res.images.speedy = love.graphics.newImage("sprites/speedy.png")
   powerups.types.speedy.sprite = res.images.speedy
+
+  res.images.biggering = love.graphics.newImage("sprites/biggering.png")
+  powerups.types.biggering.sprite = res.images.biggering
 
   res.images.star = cupid.sprite("sprites/star.png")
 

@@ -9,7 +9,7 @@ local enemies = { cockroaches = {} }
 
 local deathParticles = {}
 
-local function createBloodParticles(x, y, sizeMult)
+local function createBloodParticles(cockroach, x, y, sizeMult)
   local deathParticle = {}
   deathParticle.ps = love.graphics.newParticleSystem(res.images.squashPs, 100)
   deathParticle.ps:setParticleLifetime(5, 10)
@@ -21,6 +21,15 @@ local function createBloodParticles(x, y, sizeMult)
   local randomR = 0.65
   local randomG = 0.94
   local randomB = 0.43
+  if cockroach.type == 'light' then
+    randomR = 0.8
+    randomG = 0.76
+    randomB = 0.43
+  elseif cockroach.type == 'heavy' then
+    randomR = 0.74
+    randomG = 1
+    randomB = 0.63
+  end
 
   deathParticle.ps:setColors(
     randomR, randomG, randomB, 1,
@@ -50,12 +59,13 @@ function enemies.killCockroach(cockroach, i)
   if cockroach.type == 'medium' then sizeMult = 0.8
   elseif cockroach.type == 'heavy' then sizeMult = 1.65 end
 
-  createBloodParticles(cockroach.x + cockroach.w/2, cockroach.y + cockroach.h/2, sizeMult)
+  createBloodParticles(cockroach, cockroach.x + cockroach.w/2, cockroach.y + cockroach.h/2, sizeMult)
   table.remove(enemies.cockroaches, i)
 end
 
-function enemies.addCockroach()
+function enemies.addCockroach(roachType)
   if #enemies.cockroaches >= global.MAX_COCKROACHES then return end
+  if roachType == nil then roachType = 'random' end
 
   local cockroach
   local width = 48
@@ -64,17 +74,25 @@ function enemies.addCockroach()
   --Maybe later make it so it cant spawn where the player is
   local rX = love.math.random(0, global.SCREEN_W - width)
   local rY = love.math.random(0, global.SCREEN_H - height)
-  cockroach = { x = rX, y = rY, w = width, h = height, maxHealth = 1, v = love.math.random(40, 375), rotationV = 5, angle = 0, targetAngle = 0, randomAnimOffset = love.math.random(), randomTiming = 0 }
-  if cockroach.v < 80 then
+  cockroach = { x = rX, y = rY, w = width, h = height, maxHealth = 1, rotationV = 5, angle = 0, targetAngle = 0, randomAnimOffset = love.math.random(), randomTiming = 0 }
+  if roachType == 'random' then roachType = love.math.random(0, 2) end
+
+  if roachType == 'heavy' or roachType == 0 then
+    cockroach.v = love.math.random(50, 80)
+
     cockroach.type = 'heavy'
     cockroach.maxHealth = 3
     cockroach.w = 80
     cockroach.h = 80
     cockroach.rotationV = 3
-  elseif cockroach.v < 235 then
+  elseif roachType == 'medium' or roachType == 1 then
+    cockroach.v = love.math.random(80, 235)
+
     cockroach.type = 'medium'
     cockroach.maxHealth = 2
   else
+    cockroach.v = love.math.random(235, 375)
+
     cockroach.type = 'light'
     cockroach.w = 24
     cockroach.h = 24
@@ -130,9 +148,9 @@ function enemies.reset()
   deathParticles = {}
   enemies.cockroaches = {}
 
-  enemies.addCockroach()
-  enemies.addCockroach()
-  enemies.addCockroach()
+  enemies.addCockroach('heavy')
+  enemies.addCockroach('medium')
+  enemies.addCockroach('light')
 end
 
 function enemies.draw()

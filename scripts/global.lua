@@ -13,12 +13,7 @@ local global = {
   debugging = false,
   score = 0, bestScore = 0,
   MAX_COCKROACHES = 75,
-  walls = {
-    { x = 0, y = 0, w = SCREEN_W, h = 0 },
-    { x = 0, y = SCREEN_H + INNER_WALL, w = SCREEN_W, h = 0 },
-    { x = -INNER_WALL, y = 0, w = 0, h = SCREEN_H },
-    { x = SCREEN_W, y = 0, w = 0, h = SCREEN_H },
-  },
+  walls = { },
   enemy_walls = {
     { x = 0, y = 0, w = SCREEN_W, h = 0 },
     { x = 0, y = SCREEN_H, w = SCREEN_W, h = 0 },
@@ -27,10 +22,20 @@ local global = {
   }
 }
 
+function global.setInnerWallsMultiplier(mult)
+  global.walls = {
+    { x = 0, y = 0, w = SCREEN_W, h = 0 },
+    { x = 0, y = SCREEN_H + (INNER_WALL * mult), w = SCREEN_W, h = 0 },
+    { x = -(INNER_WALL * mult), y = 0, w = 0, h = SCREEN_H },
+    { x = SCREEN_W, y = 0, w = 0, h = SCREEN_H },
+  }
+end
+
 function global.load()
   -- Load input
   cupid.input.bind("smack", { "z", "space", "mouse:1", "pad:x" })
 
+  global.setInnerWallsMultiplier(1)
   global.bestScore = cupid.load("best", 0)
 end
 

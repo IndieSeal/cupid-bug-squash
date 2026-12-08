@@ -6,7 +6,7 @@ local res = require("scripts.resources")
 local enemies = require("scripts.enemies")
 local powerups = require("scripts.powerups")
 
-local player = { w = 192, h = 192, smackScaleMultiplier = 1, strength = 1 }
+local player = { BASE_W = 192, BASE_H = 192, w = 192, h = 192, sizeScale = 1, smackScaleMultiplier = 1, strength = 1 }
 local speed = 200
 local speedMult = 1
 
@@ -32,8 +32,33 @@ function player.setSpeedMultiplier(mult)
   speedMult = mult
 end
 
-function player.increaseSize(mult)
+local function handleSize(newSize)
+  player.sizeScale = newSize
 
+  global.setInnerWallsMultiplier(player.sizeScale)
+
+  player.w = player.BASE_W * player.sizeScale
+  player.h = player.BASE_H * player.sizeScale
+
+  smackArea.w = player.w * 0.5
+  smackArea.h = player.h * 0.5
+
+  smackArea.xOff = player.sizeScale * 100
+  smackArea.yOff = player.sizeScale * 10
+
+  -- So it stays inside
+  local maxX = math.max(0, global.SCREEN_W - player.w)
+  local maxY = math.max(0, global.SCREEN_H - player.h)
+  player.x = math.max(0, math.min(player.x, maxX))
+  player.y = math.max(0, math.min(player.y, maxY))
+end
+
+function player.increaseSize(mult)
+  handleSize(player.sizeScale * mult)
+end
+
+function player.decreaseSize(mult)
+  handleSize(player.sizeScale / mult)
 end
 
 local function onCockroachHit(cockroach, i)
@@ -57,8 +82,13 @@ function player.trySmack()
 
   smackTimer = smackDelay
 
-  squashParticlesPos.x = player.x + 10
-  squashParticlesPos.y = player.y + 10
+  squashParticlesPos.x = player.x + (10 * player.sizeScale)
+  squashParticlesPos.y = player.y + (10 * player.sizeScale)
+  squashParticles:setEmissionArea('borderellipse', 40 * player.sizeScale, 40 * player.sizeScale, 0, false)
+  squashParticles:setSpeed(300 * player.sizeScale, 370 * player.sizeScale)
+  squashParticles:setLinearDamping(5 * player.sizeScale)
+  squashParticles:setSizes(2.25 * player.sizeScale, 2.75 * player.sizeScale, 1.25 * player.sizeScale, 0)
+
   squashParticles:emit(100)
 
   res.play(res.sounds.hit)
@@ -69,7 +99,8 @@ function player.trySmack()
 end
 
 function player.setSmackMultiplier(time, scale)
-  smackScaleTimer = time
+  if smackScaleTimer <= 0 then smackScaleTimer=0 end
+  smackScaleTimer = smackScaleTimer + time
   player.smackScaleMultiplier = scale
 
   player.strength = 9
@@ -87,17 +118,13 @@ function player.load()
   squashParticles = love.graphics.newParticleSystem(res.images.squashPs, 100)
   squashParticles:setParticleLifetime(0.35, 0.45)
   squashParticles:setSpread(math.pi * 2)
-  squashParticles:setEmissionArea('borderellipse', 40, 40, 0, false)
-  squashParticles:setSpeed(300, 370)
-  squashParticles:setLinearDamping(5)
-  squashParticles:setSizes(2.25, 2.75, 1.25, 0)
+
+  smackArea = { x = 0, xOff = 100, y = 0, yOff = 10, w = player.w/2, h = player.h/2 }
 end
 
 function player.update(dt)
   smackTimer = smackTimer - (dt * player.smackScaleMultiplier)
   squashParticles:update(dt)
-
-  smackArea = { x = 0, xOff = 100, y = 0, yOff = 10, w = player.w/2, h = player.h/2 }
 
   smackScaleTimer = smackScaleTimer - dt
   if smackScaleTimer <= 0 then
@@ -127,23 +154,21 @@ end
 
 function player.draw()
   love.graphics.setColor(1, 1, 1, 1)
-  love.graphics.draw(squashParticles, squashParticlesPos.x + 135, squashParticlesPos.y + 45)
-
-  local offset = -70;
+  love.graphics.draw(squashParticles, squashParticlesPos.x + (135*player.sizeScale), squashParticlesPos.y + (45*player.sizeScale))
 
   if player.isSmacking() then
-    offset = 0
-
-    local playerAttackVis = { x = player.x + offset + 5, y = player.y - 90, w = player.w, h = player.h }
+    local playerAttackVis = { x = player.x + (5 * player.sizeScale), y = player.y - (90 * player.sizeScale), w = player.w, h = player.h }
     res.draw(res.images.player_attack, playerAttackVis, true)
 
     love.graphics.setColor(1, 0, 0, 1)
-    if debugging then love.graphics.rectangle("fill", smackArea.x, smackArea.y, smackArea.w, smackArea.h) end
+    if global.debugging then love.graphics.rectangle("fill", smackArea.x, smackArea.y, smackArea.w, smackArea.h) end
   else
     love.graphics.setColor(0, 0, 0, 0.3)
     res.draw(res.images.player, player, false)
 
     love.graphics.setColor(1, 1, 1, 1)
+
+  local offset = -70 * player.sizeScale;
     local playerVisual = { x = player.x + offset, y = player.y + offset, w = player.w, h = player.h }
     res.draw(res.images.player, playerVisual, false)
   end
