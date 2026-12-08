@@ -8,6 +8,7 @@ local powerups = require("scripts.powerups")
 
 local player = { w = 192, h = 192, smackScaleMultiplier = 1, strength = 1 }
 local speed = 200
+local speedMult = 1
 
 local squashParticles
 local squashParticlesPos = { x = 0, y = 0 }
@@ -25,6 +26,14 @@ local playedSmackThisFrame = false
 
 function player.isSmacking()
   return smackTimer > (smackDelay - smackDuration)
+end
+
+function player.setSpeedMultiplier(mult)
+  speedMult = mult
+end
+
+function player.increaseSize(mult)
+
 end
 
 local function onCockroachHit(cockroach, i)
@@ -82,13 +91,13 @@ function player.load()
   squashParticles:setSpeed(300, 370)
   squashParticles:setLinearDamping(5)
   squashParticles:setSizes(2.25, 2.75, 1.25, 0)
-
-  smackArea = { x = 0, xOff = 100, y = 0, yOff = 10, w = player.w/2, h = player.h/2 }
 end
 
 function player.update(dt)
   smackTimer = smackTimer - (dt * player.smackScaleMultiplier)
   squashParticles:update(dt)
+
+  smackArea = { x = 0, xOff = 100, y = 0, yOff = 10, w = player.w/2, h = player.h/2 }
 
   smackScaleTimer = smackScaleTimer - dt
   if smackScaleTimer <= 0 then
@@ -98,7 +107,7 @@ function player.update(dt)
 
   if global.isRunning() == false or player.isSmacking() then return end
 
-  local velocity = speed * dt
+  local velocity = speed * speedMult * dt
   local dx = cupid.input.axis("left", "right")
   local dy = cupid.input.axis("up", "down")
   dx, dy = unimath.normalize(dx, dy)

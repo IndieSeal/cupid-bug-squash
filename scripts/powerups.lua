@@ -12,6 +12,7 @@ local powerups = {
     extraTime = { timer=0, spawnDelay = { min=5, max=10 }, addedTime = 5, pows = {} },
     slowTime = { timer=0, spawnDelay = { min=10, max=20 }, timeScaleDelay = 4.5, timeScaleTimer = 0, timeScale = 0.3, pows = {} },
     slapper = { timer=0, spawnDelay = { min=9, max=16 }, smackTimeDelay = 2.5, smackTimeMultiplier = 2, pows = {} },
+    speedy = { timer=0, spawnDelay = { min=8, max=13 }, speedDelay = 4.5, speedTimer = 0, speedMultiplier = 1.6, pows = {} },
   }
 }
 
@@ -73,6 +74,29 @@ function powerups.types.slowTime.onSmash(powerup, i)
   table.remove(powerups.types.slowTime.pows, i)
 end
 
+-- Speedy
+function powerups.types.speedy.add()
+  local speedyPow = add(powerups.types.speedy, 48, 48)
+end
+
+function powerups.types.speedy.update()
+  local player = require("scripts.player")
+
+  powerups.types.speedy.speedTimer = powerups.types.speedy.speedTimer - global.unscaledDeltaTime
+  if powerups.types.speedy.speedTimer > 0 then player.setSpeedMultiplier(powerups.types.speedy.speedMultiplier)
+  else player.setSpeedMultiplier(1) end
+end
+
+function powerups.types.speedy.onSmash(powerup, i)
+  res.play(res.sounds.extraTime)
+
+  local timer = powerups.types.speedy.speedTimer
+  if timer <= 0 then powerups.types.speedy.speedTimer = 0 end
+
+  powerups.types.speedy.speedTimer = powerups.types.speedy.speedTimer + powerups.types.speedy.speedDelay
+  table.remove(powerups.types.speedy.pows, i)
+end
+
 function powerups.findCollisions(area, func)
   for _, powerup in pairs(powerups.types) do
     util.overlaps(powerup.pows, area, powerup.onSmash)
@@ -90,6 +114,9 @@ function powerups.load()
 
   res.images.slapper = love.graphics.newImage("sprites/slapper.png")
   powerups.types.slapper.sprite = res.images.slapper
+
+  res.images.speedy = love.graphics.newImage("sprites/speedy.png")
+  powerups.types.speedy.sprite = res.images.speedy
 
   res.images.star = cupid.sprite("sprites/star.png")
 
