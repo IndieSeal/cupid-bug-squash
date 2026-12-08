@@ -12,6 +12,7 @@ local global = {
   defeatDelay = 30, defeatTimer = 0,
   debugging = false,
   score = 0, bestScore = 0,
+  MAX_COCKROACHES = 75,
   walls = {
     { x = 0, y = 0, w = SCREEN_W, h = 0 },
     { x = 0, y = SCREEN_H + INNER_WALL, w = SCREEN_W, h = 0 },

@@ -6,7 +6,7 @@ local util = require("scripts.utilities")
 local powerups = {
   types = {
     extraTime = { timer=0, spawnDelay = { min=4, max=12 }, addedTime = 5, pows = {} },
-    slowTime = { timer=0, spawnDelay = { min=10, max=20 }, timeScaleDelay = 3, timeScaleTimer = 0, timeScale = 0.3, pows = {} },
+    slowTime = { timer=0, spawnDelay = { min=10, max=20 }, timeScaleDelay = 4.5, timeScaleTimer = 0, timeScale = 0.3, pows = {} },
     slapper = { timer=0, spawnDelay = { min=9, max=16 }, smackTimeDelay = 2.5, smackTimeMultiplier = 2, pows = {} },
   }
 }
@@ -29,6 +29,8 @@ function powerups.types.extraTime.add()
 end
 
 function powerups.types.extraTime.onSmash(powerup, i)
+  res.play(res.sounds.extraTime)
+
   global.defeatTimer = global.defeatTimer + powerups.types.extraTime.addedTime
   table.remove(powerups.types.extraTime.pows, i)
 end
@@ -39,6 +41,8 @@ function powerups.types.slapper.add()
 end
 
 function powerups.types.slapper.onSmash(powerup, i)
+  res.play(res.sounds.extraTime)
+
   local player = require("scripts.player")
   player.setSmackMultiplier(powerups.types.slapper.smackTimeDelay, powerups.types.slapper.smackTimeMultiplier)
   table.remove(powerups.types.slapper.pows, i)
@@ -56,6 +60,8 @@ function powerups.types.slowTime.update()
 end
 
 function powerups.types.slowTime.onSmash(powerup, i)
+  res.play(res.sounds.extraTime)
+
   local timer = powerups.types.slowTime.timeScaleTimer
   if timer <= 0 then powerups.types.slowTime.timeScaleTimer = 0 end
 
@@ -70,6 +76,8 @@ function powerups.findCollisions(area, func)
 end
 
 function powerups.load()
+  res.sounds.extraTime = love.audio.newSource("sfx/extraTime.wav", "static")
+
   res.images.extraTime = love.graphics.newImage("sprites/extraTime.png")
   powerups.types.extraTime.sprite = res.images.extraTime
 
@@ -104,6 +112,7 @@ end
 function powerups.reset()
   for _, powerup in pairs(powerups.types) do
     powerup.pows = {}
+    powerup.timer = love.math.random(powerup.spawnDelay.min, powerup.spawnDelay.max)
   end
 end
 

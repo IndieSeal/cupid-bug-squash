@@ -6,7 +6,7 @@ local res = require("scripts.resources")
 local enemies = require("scripts.enemies")
 local powerups = require("scripts.powerups")
 
-local player = { w = 192, h = 192 }
+local player = { w = 192, h = 192, smackScaleMultiplier = 1 }
 local speed = 200
 
 local squashParticles
@@ -16,7 +16,6 @@ local smackArea
 local smackTimer = 0
 local smackDelay = 0.5
 
-local smackScaleMultiplier = 1
 local smackScaleTimer = 0
 
 -- Needs to be less than smackDelay, how much time the smack sprite shows
@@ -60,7 +59,7 @@ end
 
 function player.setSmackMultiplier(time, scale)
   smackScaleTimer = time
-  smackScaleMultiplier = scale
+  player.smackScaleMultiplier = scale
 end
 
 function player.load()
@@ -84,11 +83,11 @@ function player.load()
 end
 
 function player.update(dt)
-  smackTimer = smackTimer - (dt * smackScaleMultiplier)
+  smackTimer = smackTimer - (dt * player.smackScaleMultiplier)
   squashParticles:update(dt)
 
   smackScaleTimer = smackScaleTimer - dt
-  if smackScaleTimer <= 0 then smackScaleMultiplier = 1 end
+  if smackScaleTimer <= 0 then player.smackScaleMultiplier = 1 end
 
   if global.isRunning() == false or player.isSmacking() then return end
 

@@ -51,6 +51,8 @@ function enemies.killCockroach(cockroach, i)
 end
 
 function enemies.addCockroach()
+  if #enemies.cockroaches >= global.MAX_COCKROACHES then return end
+
   local cockroach
   local width = 48
   local height = 48

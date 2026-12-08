@@ -61,9 +61,6 @@ function love.load()
   powerups.load()
 
   bendEffect = moonshine(moonshine.effects.fisheye)
-  --bendEffect.crt.distortionFactor = { 1.1, 1.1 }
-  --bendEffect.crt.feather = 0.03
-  --bendEffect.crt.scaleFactor = 1.1
 
   res.images.bg = love.graphics.newImage("sprites/wood.png")
   res.images.bg:setWrap('repeat', 'repeat')
@@ -97,6 +94,8 @@ function love.update(dt)
 
   local pitchStart = global.defeatDelay / 3
   local newPitch = unimath.clampedLerp(1, 2, 1 - (global.defeatTimer / pitchStart))
+  if player.smackScaleMultiplier ~= 1 then newPitch = newPitch * 1.35 end
+  if global.timeScale ~= 1 then newPitch = newPitch * 0.8 end
   res.music.running:setPitch(newPitch)
 
   if global.isStart() or global.isEnd() then
